@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Student Performance Predictor</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet"
+    >
+
+    <style>
+        :root {
+            --bg-dark: #020617;
+            --bg-card: #0b1220;
+            --accent: #4f46e5;
+            --accent-soft: rgba(79, 70, 229, 0.16);
+            --text-main: #e5e7eb;
+            --text-muted: #9ca3af;
+            --border-soft: #1f2937;
+            --danger: #ef4444;
+            --success: #22c55e;
+            --warn: #f97316;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: "Poppins", sans-serif;
+            background:
+                radial-gradient(circle at top left, #1d4ed8 0, transparent 45%),
+                radial-gradient(circle at bottom right, #db2777 0, transparent 45%),
+                var(--bg-dark);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+            color: var(--text-main);
+        }
+
+        .shell {
+            width: 100%;
+            max-width: 880px;
+            display: grid;
+            grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+            gap: 18px;
+        }
+
+        @media (max-width: 768px) {
+            .shell {
+                grid-template-columns: 1fr;
+                max-width: 420px;
+            }
+        }
+
+        .card {
+            background: radial-gradient(circle at top left, rgba(79,70,229,0.16), transparent 60%),
+                        radial-gradient(circle at bottom right, rgba(236,72,153,0.16), transparent 60%),
+                        var(--bg-card);
+            border-radius: 18px;
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            box-shadow: 0 20px 45px rgba(15, 23, 42, 0.75);
+            padding: 22px 22px 18px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            border-radius: inherit;
+            background: linear-gradient(
+                135deg,
+                rgba(148, 163, 184, 0.18),
+                transparent 40%,
+                rgba(59, 130, 246, 0.12)
+            );
+            mix-blend-mode: soft-light;
+            opacity: 0.55;
+        }
+
+        .card-inner {
+            position: relative;
+            z-index: 1;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .title-block h1 {
+            font-size: 20px;
+            margin: 0;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+        }
+
+        .title-block p {
+            margin: 3px 0 0;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .badge {
+            padding: 4px 10px;
+            border-radius: 999px;
+            border: 1px solid rgba(148,163,184,0.6);
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #e5e7eb;
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(10px);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px 12px;
+        }
+
+        .form-grid .full {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-muted);
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .field {
+            background: rgba(15, 23, 42, 0.9);
+            border-radius: 12px;
+            border: 1px solid var(--border-soft);
+            padding: 7px 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: border-color 0.16s, box-shadow 0.16s, background 0.16s;
+        }
+
+        .field:focus-within {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 1px rgba(79, 70, 229, 0.7);
+            background: rgba(15, 23, 42, 0.95);
+        }
+
+        .field span.hint {
+            font-size: 11px;
+            color: var(--text-muted);
+            min-width: 70px;
+        }
+
+        input[type="number"] {
+            flex: 1;
+            border: none;
+            outline: none;
+            background: transparent;
+            font-size: 13px;
+            color: var(--text-main);
+        }
+
+        input[type="number"]::placeholder {
+            color: #6b7280;
+        }
+
+        .btn-row {
+            margin-top: 16px;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        button[type="submit"] {
+            appearance: none;
+            border: none;
+            outline: none;
+            cursor: pointer;
+            padding: 9px 16px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #4f46e5, #6366f1);
+            color: #f9fafb;
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            box-shadow: 0 14px 30px rgba(79, 70, 229, 0.55);
+            transition: transform 0.12s, box-shadow 0.12s, filter 0.12s;
+        }
+
+        button[type="submit"]:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 18px 36px rgba(79, 70, 229, 0.7);
+            filter: brightness(1.05);
+        }
+
+        button[type="submit"]:active {
+            transform: translateY(1px);
+            box-shadow: 0 10px 20px rgba(79, 70, 229, 0.5);
+        }
+
+        .small-note {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        /* Right panel: result & info */
+        .result-card {
+            background: rgba(15, 23, 42, 0.9);
+            border-radius: 18px;
+            border: 1px solid rgba(148, 163, 184, 0.35);
+            padding: 20px 18px 16px;
+            box-shadow: 0 18px 40px rgba(15, 23, 42, 0.9);
+        }
+
+        .result-title {
+            font-size: 15px;
+            font-weight: 600;
+            margin: 0 0 4px;
+        }
+
+        .result-sub {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-bottom: 14px;
+        }
+
+        .score-display {
+            margin-top: 6px;
+            padding: 12px;
+            border-radius: 14px;
+            border: 1px solid rgba(148, 163, 184, 0.4);
+            background: radial-gradient(circle at top, rgba(79,70,229,0.18), transparent 60%);
+            text-align: center;
+        }
+
+        .score-value {
+            font-size: 26px;
+            font-weight: 700;
+        }
+
+        .score-label {
+            font-size: 12px;
+            margin-top: 3px;
+            color: var(--text-muted);
+        }
+
+        .performance-pill {
+            margin-top: 10px;
+            padding: 6px 10px;
+            border-radius: 999px;
+            font-size: 11px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .performance-pill.low {
+            background: rgba(239, 68, 68, 0.13);
+            color: #fecaca;
+            border: 1px solid rgba(239, 68, 68, 0.7);
+        }
+        .performance-pill.medium {
+            background: rgba(245, 158, 11, 0.15);
+            color: #fed7aa;
+            border: 1px solid rgba(245, 158, 11, 0.8);
+        }
+        .performance-pill.high {
+            background: rgba(22, 163, 74, 0.15);
+            color: #bbf7d0;
+            border: 1px solid rgba(22, 163, 74, 0.8);
+        }
+
+        .performance-pill span.dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 99px;
+            background: currentColor;
+        }
+
+        .tagline {
+            margin-top: 12px;
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .tagline span {
+            color: #e5e7eb;
+            font-weight: 500;
+        }
+
+        .badge-model {
+            display: inline-block;
+            margin-top: 10px;
+            font-size: 11px;
+            padding: 3px 9px;
+            border-radius: 999px;
+            background: rgba(148, 163, 184, 0.15);
+            border: 1px solid rgba(148, 163, 184, 0.5);
+            color: #e5e7eb;
+        }
+
+        .error {
+            margin-top: 12px;
+            padding: 9px;
+            border-radius: 10px;
+            font-size: 12px;
+            color: #fecaca;
+            background: rgba(127, 29, 29, 0.7);
+            border: 1px solid rgba(248, 113, 113, 0.8);
+        }
+
+        .footer {
+            margin-top: 16px;
+            font-size: 11px;
+            text-align: center;
+            color: #9ca3af;
+        }
+    </style>
+</head>
+<body>
+<div class="shell">
+
+    <!-- Left: Form -->
+    <div class="card">
+        <div class="card-inner">
+            <div class="header">
+                <div class="title-block">
+                    <h1>Student Performance Predictor</h1>
+                    <p>Estimate final exam score (G3) using study behaviour & previous performance.</p>
+                </div>
+                <div class="badge">ML • Regression</div>
+            </div>
+
+            <form method="POST">
+                <div class="form-grid">
+                    <div class="full">
+                        <label>Hours Studied (per week)</label>
+                        <div class="field">
+                            <span class="hint">Range 0–4</span>
+                            <input
+                                type="number"
+                                name="hours"
+                                step="0.1"
+                                min="0"
+                                max="4"
+                                required
+                                placeholder="e.g., 2.5"
+                            >
+                        </div>
+                    </div>
+
+                    <div>
+                        <label>Attendance (%)</label>
+                        <div class="field">
+                            <span class="hint">0–100</span>
+                            <input
+                                type="number"
+                                name="attendance"
+                                step="0.1"
+                                min="0"
+                                max="100"
+                                required
+                                placeholder="e.g., 85"
+                            >
+                        </div>
+                    </div>
+
+                    <div>
+                        <label>Previous Score (G2)</label>
+                        <div class="field">
+                            <span class="hint">0–20</span>
+                            <input
+                                type="number"
+                                name="previous"
+                                step="0.1"
+                                min="0"
+                                max="20"
+                                required
+                                placeholder="e.g., 14"
+                            >
+                        </div>
+                    </div>
+                </div>
+
+                <div class="btn-row">
+                    <button type="submit">Predict Score</button>
+                    <div class="small-note">
+                        Uses best-performing regression model<br>
+                        trained on historical student data.
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Right: Result & info -->
+    <div class="result-card">
+        <p class="result-title">Prediction Overview</p>
+        <p class="result-sub">
+            The system analyses study time, attendance and previous grade (G2) to estimate the final grade (G3).
+        </p>
+
+        {% if prediction is not none %}
+        <div class="score-display">
+            <div class="score-value">{{ prediction }}</div>
+            <div class="score-label">Predicted Final Score (G3) out of 20</div>
+
+            {% if level == 'low' %}
+                <div class="performance-pill low">
+                    <span class="dot"></span>
+                    <span>Performance: Weak – high risk, needs intervention.</span>
+                </div>
+            {% elif level == 'medium' %}
+                <div class="performance-pill medium">
+                    <span class="dot"></span>
+                    <span>Performance: Average – can improve with support.</span>
+                </div>
+            {% else %}
+                <div class="performance-pill high">
+                    <span class="dot"></span>
+                    <span>Performance: Strong – performing well.</span>
+                </div>
+            {% endif %}
+
+            <div class="badge-model">Best Regression Model (auto-selected)</div>
+        </div>
+
+        <p class="tagline">
+            Interpretation: <span>Higher attendance and stronger G2 score</span> typically lead to
+            better predicted G3 performance.
+        </p>
+        {% else %}
+        <div class="score-display">
+            <div class="score-value">– –</div>
+            <div class="score-label">No prediction yet</div>
+        </div>
+        <p class="tagline">
+            Enter the student’s study profile on the left to generate a data-driven prediction for the final exam.
+        </p>
+        {% endif %}
+
+        {% if error_msg %}
+        <div class="error">
+            {{ error_msg }}
+        </div>
+        {% endif %}
+
+        <div class="footer">
+            Developed by Niharika · CSE–AIML · ML Internship Mini Project
+        </div>
+    </div>
+
+</div>
+</body>
+</html>
